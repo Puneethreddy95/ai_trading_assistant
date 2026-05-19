@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #131722 !important;
+        color: #d1d4dc !important;
+    }
+    
+    .screener-header {
+        border-bottom: 1px solid #2a2e39;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .company-name {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #fff;
+    }
+    
+    .ratios-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+        background-color: #1e222d;
+        padding: 25px;
+        border-radius: 8px;
+        border: 1px solid #2a2e39;
+        margin-bottom: 30px;
+    }
+    
+    .ratio-item {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .ratio-label {
+        font-size: 0.85rem;
+        color: #787b86;
+        margin-bottom: 5px;
+    }
+    
+    .ratio-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #d1d4dc;
+    }
+    
+    .about-section {
+        margin-bottom: 40px;
+    }
+    
+    .about-section p {
+        color: #b2b5be;
+        line-height: 1.6;
+    }
+    
+    .pros-cons-container {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+    
+    .pros-box, .cons-box {
+        flex: 1;
+        background-color: #1e222d;
+        border-radius: 8px;
+        padding: 25px;
+        border: 1px solid #2a2e39;
+    }
+    
+    .pros-box {
+        border-top: 4px solid #089981;
+    }
+    
+    .cons-box {
+        border-top: 4px solid #f23645;
+    }
+    
+    .pros-box h4 { color: #089981; margin-bottom: 15px; }
+    .cons-box h4 { color: #f23645; margin-bottom: 15px; }
+    
+    .financial-table-container {
+        background-color: #1e222d;
+        border-radius: 8px;
+        padding: 25px;
+        margin-bottom: 40px;
+        border: 1px solid #2a2e39;
+        overflow-x: auto;
+    }
+    
+    .financial-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .financial-table th {
+        text-align: right;
+        padding: 12px 15px;
+        color: #787b86;
+        font-weight: normal;
+        border-bottom: 1px solid #2a2e39;
+        white-space: nowrap;
+    }
+    
+    .financial-table th:first-child {
+        text-align: left;
+        position: sticky;
+        left: 0;
+        background-color: #1e222d;
+        z-index: 1;
+    }
+    
+    .financial-table td {
+        text-align: right;
+        padding: 12px 15px;
+        border-bottom: 1px solid #2a2e39;
+        color: #d1d4dc;
+        white-space: nowrap;
+    }
+    
+    .financial-table td:first-child {
+        text-align: left;
+        color: #787b86;
+        position: sticky;
+        left: 0;
+        background-color: #1e222d;
+        z-index: 1;
+    }
+    
+    .financial-table tr:hover td {
+        background-color: #2a2e39;
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #2a2e39;
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Screener Search Bar -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <form action="{% url 'screener' %}" method="GET" class="d-flex shadow-sm rounded">
+                <input type="text" name="symbol" class="form-control form-control-lg border-0" 
+                       placeholder="Search any stock (e.g. RELIANCE.NS, TCS.NS, AAPL)..." 
+                       value="{{ symbol }}"
+                       style="background-color: #1e222d; color: #d1d4dc; border-radius: 6px 0 0 6px;" required>
+                <button type="submit" class="btn btn-lg px-4" 
+                        style="background-color: #089981; color: white; border-radius: 0 6px 6px 0;">
+                    <i class="bi bi-search"></i> Search Fundamentals
+                </button>
+            </form>
+            <small class="text-secondary mt-2 d-block">* For Indian stocks, add .NS at the end (e.g., HBLENGINE.NS, INFY.NS)</small>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="screener-header d-flex justify-content-between align-items-end">
+        <div>
+            <h1 class="company-name mb-0">{{ fundamentals.name }}</h1>
+            <div class="text-secondary mt-2">BSE/NSE: {{ fundamentals.symbol }}</div>
+        </div>
+        <div class="text-end">
+            <div class="text-secondary mb-1">Current Price</div>
+            <h2 class="mb-0 text-white">₹{{ fundamentals.ratios.current_price }}</h2>
+        </div>
+    </div>
+
+    <!-- About -->
+    <div class="about-section">
+        <h3 class="section-title">ABOUT</h3>
+        <p>{{ fundamentals.summary }}</p>
+    </div>
+
+    <!-- Ratios Grid -->
+    <div class="ratios-grid">
+        <div class="ratio-item">
+            <span class="ratio-label">Market Cap</span>
+            <span class="ratio-value">{{ fundamentals.ratios.market_cap }} Cr.</span>
+        </div>
+        <div class="ratio-item">
+            <span class="ratio-label">Current Price</span>
+            <span class="ratio-value">₹{{ fundamentals.ratios.current_price }}</span>
+        </div>
+        <div class="ratio-item">
+            <span class="ratio-label">High / Low</span>
+            <span class="ratio-value">₹{{ fundamentals.ratios.high_low }}</span>
+        </div>
+        <div class="ratio-item">
+            <span class="ratio-label">Stock P/E</span>
+            <span class="ratio-value">{{ fundamentals.ratios.pe }}</span>
+        </div>
+        <div class="ratio-item">
+            <span class="ratio-label">Book Value</span>
+            <span class="ratio-value">₹{{ fundamentals.ratios.book_value }}</span>
+        </div>
+        <div class="ratio-item">
+            <span class="ratio-label">Dividend Yield</span>
+            <span class="ratio-value">{{ fundamentals.ratios.dividend_yield }}</span>
+        </div>
+        <div class="ratio-item">
+            <span class="ratio-label">ROCE</span>
+            <span class="ratio-value">{{ fundamentals.ratios.roce }}</span>
+        </div>
+        <div class="ratio-item">
+            <span class="ratio-label">ROE</span>
+            <span class="ratio-value">{{ fundamentals.ratios.roe }}</span>
+        </div>
+        <div class="ratio-item">
+            <span class="ratio-label">Face Value</span>
+            <span class="ratio-value">{{ fundamentals.ratios.face_value }}</span>
+        </div>
+    </div>
+
+    <!-- AI Pros and Cons -->
+    <div class="pros-cons-container flex-column flex-md-row">
+        <div class="pros-box">
+            <h4><i class="bi bi-plus-circle me-2"></i>PROS</h4>
+            <ul class="list-unstyled mb-0">
+                {% for pro in pros_cons.pros %}
+                <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>{{ pro }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="cons-box">
+            <h4><i class="bi bi-dash-circle me-2"></i>CONS</h4>
+            <ul class="list-unstyled mb-0">
+                {% for con in pros_cons.cons %}
+                <li class="mb-2"><i class="bi bi-x text-danger me-2"></i>{{ con }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="text-end text-secondary" style="font-size: 0.8rem; margin-top: -30px; margin-bottom: 40px;">* The pros and cons are machine generated via OpenAI.</div>
+
+    <!-- P&L Table -->
+    {% if fundamentals.pl_data.columns %}
+    <h3 class="section-title mt-5">Profit & Loss</h3>
+    <div class="text-secondary mb-3">Figures in Rs. Crores / Millions</div>
+    <div class="financial-table-container">
+        <table class="financial-table">
+            <thead>
+                <tr>
+                    <th></th>
+                    {% for col in fundamentals.pl_data.columns %}
+                    <th>{{ col }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in fundamentals.pl_data.rows %}
+                <tr>
+                    <td>{{ row.name }}</td>
+                    {% for val in row.values %}
+                    <td>{{ val }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <h3 class="section-title mt-5">Profit & Loss</h3>
+    <div class="alert alert-warning" style="background-color: rgba(242, 54, 69, 0.1); color: #f23645; border: 1px solid #f23645;">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> Yahoo Finance does not have historical P&L data for this stock.
+    </div>
+    {% endif %}
+
+    <!-- Balance Sheet Table -->
+    {% if fundamentals.bs_data.columns %}
+    <h3 class="section-title mt-5">Balance Sheet</h3>
+    <div class="text-secondary mb-3">Figures in Rs. Crores / Millions</div>
+    <div class="financial-table-container">
+        <table class="financial-table">
+            <thead>
+                <tr>
+                    <th></th>
+                    {% for col in fundamentals.bs_data.columns %}
+                    <th>{{ col }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in fundamentals.bs_data.rows %}
+                <tr>
+                    <td>{{ row.name }}</td>
+                    {% for val in row.values %}
+                    <td>{{ val }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <h3 class="section-title mt-5">Balance Sheet</h3>
+    <div class="alert alert-warning" style="background-color: rgba(242, 54, 69, 0.1); color: #f23645; border: 1px solid #f23645;">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> Yahoo Finance does not have historical Balance Sheet data for this stock.
+    </div>
+    {% endif %}
+    
+    <!-- AI Risk Assessment -->
+    <div class="mt-5 mb-5 p-4 rounded" style="background-color: #1e222d; border: 1px solid #2a2e39; border-left: 4px solid #2962ff;">
+        <h3 class="section-title text-primary" style="border-bottom: none; margin-bottom: 10px;">
+            <i class="bi bi-robot me-2"></i> AI Risk Prediction
+        </h3>
+        <p class="mb-0 text-white" style="font-size: 1.1rem; line-height: 1.6;">
+            {{ pros_cons.risk_assessment }}
+        </p>
+    </div>
+    
+    <div class="text-center py-5">
+        <p class="text-secondary">Data automatically parsed and analyzed by AI Trading Assistant using Yahoo Finance and Screener.in.</p>
+    </div>
+</div>
+
+{% endblock %}

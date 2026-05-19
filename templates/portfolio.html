@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Portfolio - AI Trading Assistant{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold m-0">Portfolio Tracker</h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Add Trade Form -->
+    <div class="col-md-4 mb-4">
+        <div class="card border-secondary h-100">
+            <div class="card-header bg-transparent border-secondary">
+                <h5 class="m-0 text-primary fw-bold">Log a Trade</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'portfolio' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label text-secondary">Asset Symbol</label>
+                        <input type="text" name="symbol" class="form-control bg-dark text-light border-secondary" placeholder="e.g. BTCUSDT or AAPL" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary">Trade Type</label>
+                        <select name="side" class="form-select bg-dark text-light border-secondary">
+                            <option value="BUY">BUY</option>
+                            <option value="SELL">SELL</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary">Quantity</label>
+                        <input type="number" step="0.00000001" name="quantity" class="form-control bg-dark text-light border-secondary" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary">Execution Price ($)</label>
+                        <input type="number" step="0.01" name="price" class="form-control bg-dark text-light border-secondary" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Save Trade</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Holdings & History -->
+    <div class="col-md-8 mb-4">
+        <!-- Holdings Summary -->
+        <div class="card border-secondary mb-4">
+            <div class="card-body text-center py-4" style="background: linear-gradient(135deg, #1f1f1f 0%, #151515 100%);">
+                <h5 class="text-secondary mb-2">Total Capital Flow</h5>
+                <h1 class="display-4 fw-bold text-light m-0">${{ total_invested }}</h1>
+                <p class="text-secondary mt-2 mb-0">Positive flow indicates net buy pressure on portfolio.</p>
+            </div>
+        </div>
+
+        <div class="card border-secondary">
+            <div class="card-header bg-transparent border-secondary">
+                <h5 class="m-0 text-info fw-bold">Trade History</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if trades %}
+                <table class="table table-dark table-hover table-borderless m-0">
+                    <thead class="border-bottom border-secondary">
+                        <tr>
+                            <th class="text-secondary px-4 py-3">Date</th>
+                            <th class="text-secondary py-3">Symbol</th>
+                            <th class="text-secondary py-3">Side</th>
+                            <th class="text-secondary py-3">Quantity</th>
+                            <th class="text-secondary py-3">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trade in trades %}
+                        <tr class="border-bottom border-secondary">
+                            <td class="px-4 py-3 text-secondary">{{ trade.timestamp|date:"M d, Y H:i" }}</td>
+                            <td class="py-3 fw-bold">{{ trade.symbol }}</td>
+                            <td class="py-3">
+                                {% if trade.side == 'BUY' %}
+                                <span class="badge bg-success">BUY</span>
+                                {% else %}
+                                <span class="badge bg-danger">SELL</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3">{{ trade.quantity }}</td>
+                            <td class="py-3">${{ trade.price }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center py-5">
+                    <p class="text-secondary mb-0">No trades logged yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

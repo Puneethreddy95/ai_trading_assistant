@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="text-white mb-1">Settings & Profile</h2>
+            <p class="text-secondary">Manage your AI Trading Terminal preferences</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Profile Info -->
+        <div class="col-md-4 mb-4">
+            <div class="card bg-dark border-secondary h-100" style="background-color: #1e222d !important; border-color: #2a2e39 !important;">
+                <div class="card-body text-center p-4">
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px; background-color: #2962ff !important;">
+                        <span style="font-size: 2rem; color: white;">{{ user.username|make_list|first|upper }}</span>
+                    </div>
+                    <h4 class="text-white mb-1">{{ user.username }}</h4>
+                    <p class="text-secondary mb-3">Active Trader</p>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" style="border-color: #2962ff; color: #2962ff;">Edit Profile</button>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger w-100" style="border-color: #f23645; color: #f23645;">Logout</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Preferences -->
+        <div class="col-md-8 mb-4">
+            <div class="card bg-dark border-secondary" style="background-color: #1e222d !important; border-color: #2a2e39 !important;">
+                <div class="card-header border-secondary" style="border-color: #2a2e39 !important;">
+                    <h5 class="text-white mb-0 py-2"><i class="bi bi-gear me-2"></i> Application Settings</h5>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <h6 class="text-white mb-3">Notifications</h6>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" role="switch" id="emailNotif" checked style="background-color: #2962ff; border-color: #2962ff;">
+                        <label class="form-check-label text-secondary" for="emailNotif">Email Notifications (Trade Alerts)</label>
+                    </div>
+                    <div class="form-check form-switch mb-4">
+                        <input class="form-check-input" type="checkbox" role="switch" id="aiInsights" checked style="background-color: #2962ff; border-color: #2962ff;">
+                        <label class="form-check-label text-secondary" for="aiInsights">Enable AI Risk Predictions</label>
+                    </div>
+                    
+                    <hr style="border-color: #2a2e39;">
+                    
+                    <h6 class="text-white mb-3 mt-4">Security</h6>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary">Change Password</label>
+                        <button class="btn btn-sm btn-secondary d-block">Request Password Reset</button>
+                    </div>
+                    
+                    <hr style="border-color: #2a2e39;">
+                    
+                    <h6 class="text-white mb-3 mt-4">API Keys</h6>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary">OpenAI API Key (Required for full AI generation)</label>
+                        <input type="password" class="form-control bg-dark text-white border-secondary" value="sk-xxxxxxxxxxxxxxxxxxxxxxxx" disabled>
+                        <small class="text-secondary mt-1 d-block">Manage keys in environment variables (settings.py).</small>
+                    </div>
+                </div>
+                <div class="card-footer border-secondary text-end p-3" style="border-color: #2a2e39 !important;">
+                    <button class="btn btn-primary" style="background-color: #2962ff; border: none;">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
